@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# SPA: mọi đường dẫn client-side (React Router) về index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Site settings → Environment variables (áp dụng cho Build): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY,
+  # và VITE_VAPID_PUBLIC_KEY (public key base64url từ web-push generate-vapid-keys — cặp với private trên Edge send-push).
+  # Vite chỉ nhúng VITE_* khi chạy `npm run build`. Thiếu VAPID → PWA/trình duyệt báo "Chưa cấu hình VAPID"; sau khi thêm biến cần deploy lại (PWA có thể cần đóng app / xóa cache để tải bundle mới).
+
+# Service Worker cần không cache cứng để nhận bản cập nhật PWA
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
